@@ -6,11 +6,13 @@
   "homepage": "https://github.com/callstack/super-app-showcase",
   "repository": "github:callstack/super-app-showcase",
   "main": "index.js",
+  "types": "index.d.ts",
   "files": [
     "android",
     "ios",
     "lib",
     "index.js",
+    "index.d.ts",
     "preset.js"
   ],
   "publishConfig": {

@@ -1,0 +1,105 @@
+diff --git a/ios/BottomAccessoryProvider.swift b/ios/BottomAccessoryProvider.swift
+index 0d7b2c0eac2f6f4c85e4497d8482d2cb5f5f418a..8b3dc73e1b1c1e6fe870b4f921e5d10b9d0df00f 100644
+--- a/ios/BottomAccessoryProvider.swift
++++ b/ios/BottomAccessoryProvider.swift
+@@ -8,18 +8,8 @@ import SwiftUI
+     self.delegate = delegate
+   }
+ 
+-  #if !os(macOS)
+-  @available(iOS 26.0, *)
+-  public func emitPlacementChanged(_ placement: TabViewBottomAccessoryPlacement?) {
+-    var placementValue = "none"
+-    if placement == .inline {
+-      placementValue = "inline"
+-    } else if placement == .expanded {
+-      placementValue = "expanded"
+-    }
+-    self.delegate?.onPlacementChanged(placement: placementValue)
++  public func emitPlacementChanged(_ placement: String?) {
++    self.delegate?.onPlacementChanged(placement: placement ?? "none")
+   }
+-  #endif
+ }
+ 
+ @objc public protocol BottomAccessoryProviderDelegate {
+diff --git a/ios/TabView/NewTabView.swift b/ios/TabView/NewTabView.swift
+index e6a30332652b2ed1274a83522d9b4d2600c08806..d0f005d94eff7f25d842dbfe2bb704e4bc541e4d 100644
+--- a/ios/TabView/NewTabView.swift
++++ b/ios/TabView/NewTabView.swift
+@@ -52,71 +52,5 @@ struct NewTabView: AnyTabView {
+     .measureView { size in
+       onLayout(size)
+     }
+-    .modifier(ConditionalBottomAccessoryModifier(props: props))
+   }
+ }
+-
+-struct ConditionalBottomAccessoryModifier: ViewModifier {
+-  @ObservedObject var props: TabViewProps
+-
+-  private var bottomAccessoryView: PlatformView? {
+-    props.children.first { child in
+-      let className = String(describing: type(of: child.view))
+-      return className == "RCTBottomAccessoryComponentView"
+-    }?.view
+-  }
+-
+-  func body(content: Content) -> some View {
+-    #if os(macOS)
+-    // tabViewBottomAccessory is not available on macOS
+-    content
+-    #else
+-    if #available(iOS 26.0, tvOS 26.0, visionOS 3.0, *), bottomAccessoryView != nil {
+-      content
+-        .tabViewBottomAccessory {
+-          renderBottomAccessoryView()
+-        }
+-    } else {
+-      content
+-    }
+-    #endif
+-  }
+-
+-  @ViewBuilder
+-  private func renderBottomAccessoryView() -> some View {
+-    #if !os(macOS)
+-    if let bottomAccessoryView {
+-      if #available(iOS 26.0, *) {
+-        BottomAccessoryRepresentableView(view: bottomAccessoryView)
+-      }
+-    }
+-    #endif
+-  }
+-}
+-
+-#if !os(macOS)
+-@available(iOS 26.0, *)
+-struct BottomAccessoryRepresentableView: PlatformViewRepresentable {
+-  @Environment(\.tabViewBottomAccessoryPlacement) var tabViewBottomAccessoryPlacement
+-  var view: PlatformView
+-
+-  func makeUIView(context: Context) -> PlatformView {
+-    let wrapper = UIView()
+-    wrapper.addSubview(view)
+-
+-    view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+-
+-    emitPlacementChanged(for: view)
+-    return wrapper
+-  }
+-
+-  func updateUIView(_ uiView: PlatformView, context: Context) {
+-    if let subview = uiView.subviews.first {
+-      subview.frame = uiView.bounds
+-    }
+-    emitPlacementChanged(for: view)
+-  }
+-
+-  private func emitPlacementChanged(for uiView: PlatformView) {
+-    if let contentView = uiView.value(forKey: "bottomAccessoryProvider") as? BottomAccessoryProvider {
+-      contentView.emitPlacementChanged(tabViewBottomAccessoryPlacement)
+-    }
+-  }
+-}
+-#endif

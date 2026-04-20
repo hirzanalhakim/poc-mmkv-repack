@@ -1,18 +1,27 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {authTokenStorage} from 'super-app-showcase-sdk';
 
 class AuthService {
-  TOKEN_KEY = 'token';
+  TOKEN_KEY = 'super-app.auth.token';
 
-  getCredentials(): Promise<string | null> {
+  async getCredentials(): Promise<string | null> {
+    const token = await authTokenStorage.readToken();
+
+    if (token) {
+      return token;
+    }
+
     return AsyncStorage.getItem(this.TOKEN_KEY);
   }
 
-  setCredentials(token: string): Promise<void> {
-    return AsyncStorage.setItem(this.TOKEN_KEY, token);
+  async setCredentials(token: string): Promise<void> {
+    await authTokenStorage.saveToken(token);
+    await AsyncStorage.setItem(this.TOKEN_KEY, token);
   }
 
-  removeCredentials(): Promise<void> {
-    return AsyncStorage.removeItem(this.TOKEN_KEY);
+  async removeCredentials(): Promise<void> {
+    await authTokenStorage.clearToken();
+    await AsyncStorage.removeItem(this.TOKEN_KEY);
   }
 
   static shared = new AuthService();

@@ -46,42 +46,40 @@ const AuthProvider = ({
 }: {
   children: (data: State) => React.ReactNode;
 }) => {
+  const authToken = 'dummy-auth-token';
   const [state, dispatch] = React.useReducer(reducer, {
-    isLoading: false,
-    isSignout: false,
+    isLoading: true,
+    isSignout: true,
   });
 
   const authContext = React.useMemo(
     () => ({
       signIn: async () => {
         try {
-          await AuthService.shared.setCredentials('dummy-auth-token');
+          await AuthService.shared.setCredentials(authToken);
+          dispatch({type: ActionTypes.SIGN_IN});
         } catch (e) {
           // Handle error
         }
-
-        dispatch({type: ActionTypes.SIGN_IN});
       },
       signOut: async () => {
         try {
           await AuthService.shared.removeCredentials();
+          dispatch({type: ActionTypes.SIGN_OUT});
         } catch (e) {
           // Handle error
         }
-
-        dispatch({type: ActionTypes.SIGN_OUT});
       },
       signUp: async () => {
         try {
-          await AuthService.shared.setCredentials('dummy-auth-token');
+          await AuthService.shared.setCredentials(authToken);
+          dispatch({type: ActionTypes.SIGN_IN});
         } catch (e) {
           // Handle error
         }
-
-        dispatch({type: ActionTypes.SIGN_IN});
       },
     }),
-    [],
+    [authToken],
   );
 
   React.useEffect(() => {

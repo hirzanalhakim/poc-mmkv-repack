@@ -51,5 +51,9 @@
   "react-native-edge-to-edge": {
     "name": "react-native-edge-to-edge",
     "version": "1.8.1"
+  },
+  "super-app-showcase-sdk": {
+    "name": "super-app-showcase-sdk",
+    "version": "0.0.2"
   }
 }

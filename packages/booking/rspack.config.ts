@@ -1,4 +1,5 @@
 import path from 'node:path';
+import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import * as Repack from '@callstack/repack';
 import rspack from '@rspack/core';
@@ -6,6 +7,12 @@ import {getSharedDependencies} from 'super-app-showcase-sdk';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const codeSigningPrivateKeyPath = path.join(
+  __dirname,
+  '..',
+  '..',
+  'code-signing.pem',
+);
 
 /**
  * Rspack configuration enhanced with Re.Pack defaults for React Native.
@@ -53,8 +60,9 @@ export default Repack.defineRspackConfig(({mode, platform}) => {
         shared: getSharedDependencies({eager: false}),
       }),
       new Repack.plugins.CodeSigningPlugin({
-        enabled: mode === 'production',
-        privateKeyPath: path.join('..', '..', 'code-signing.pem'),
+        enabled:
+          mode === 'production' && fs.existsSync(codeSigningPrivateKeyPath),
+        privateKeyPath: codeSigningPrivateKeyPath,
       }),
       // silence missing @react-native-masked-view optionally required by @react-navigation/elements
       new rspack.IgnorePlugin({
